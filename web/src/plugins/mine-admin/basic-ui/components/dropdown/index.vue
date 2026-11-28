@@ -32,6 +32,33 @@ const emit = defineEmits<{
 }>()
 
 const dropdownRef = ref()
+const menuRef = ref<HTMLDivElement>()
+let focusBeforeShow: HTMLElement | null = null
+
+function handleShow() {
+  const activeElement = document.activeElement
+  const popper = menuRef.value?.closest('.v-popper__popper')
+  if (activeElement instanceof HTMLElement && !popper?.contains(activeElement)) {
+    focusBeforeShow = activeElement
+  }
+  emit('show')
+}
+
+function restoreFocus() {
+  const activeElement = document.activeElement
+  const popper = menuRef.value?.closest('.v-popper__popper')
+  if (!(activeElement instanceof HTMLElement) || !popper?.contains(activeElement)) {
+    return
+  }
+
+  // apply-hide 在 aria-hidden 更新前触发，只处理仍在浮层内的焦点。
+  if (focusBeforeShow?.isConnected) {
+    focusBeforeShow.focus({ preventScroll: true })
+  }
+  if (popper.contains(document.activeElement)) {
+    activeElement.blur()
+  }
+}
 
 function hide() {
   dropdownRef.value?.hide()
@@ -61,11 +88,14 @@ defineExpose({
     :show-triggers="props.triggers.includes('click') ? undefined : ['hover']"
     :popper-triggers="props.triggers.includes('click') ? undefined : ['hover']"
     :dispose-timeout="null"
-    @show="emit('show')"
+    :no-auto-focus="props.triggers.includes('hover')"
+    @show="handleShow"
+    @apply-hide="restoreFocus"
   >
     <slot />
     <template #popper>
       <div
+        ref="menuRef"
         :class="dropdownClass"
         role="menu"
         aria-orientation="vertical"
