@@ -43,14 +43,16 @@ class CrudControllerCase extends ControllerCase
     {
         $token = $this->token;
         $result = $this->post($uri);
-        $this->assertSame($result['code'], ResultCode::UNPROCESSABLE_ENTITY->value);
+        $this->assertSame($result['code'], ResultCode::UNAUTHORIZED->value);
         $result = $this->post($uri, [], ['Authorization' => 'Bearer ' . $token]);
-        $this->assertSame($result['code'], ResultCode::UNPROCESSABLE_ENTITY->value);
+        $this->assertSame($result['code'], ResultCode::FORBIDDEN->value);
         $result = $this->post($uri, $fillable, ['Authorization' => 'Bearer ' . $token]);
         $this->assertSame($result['code'], ResultCode::FORBIDDEN->value);
         $this->assertFalse($this->hasPermissions($roleCode));
         $this->assertTrue($this->addPermissions($roleCode));
         $this->assertTrue($this->hasPermissions($roleCode));
+        $result = $this->post($uri, [], ['Authorization' => 'Bearer ' . $token]);
+        $this->assertSame($result['code'], ResultCode::UNPROCESSABLE_ENTITY->value);
         $result = $this->post($uri, $fillable, ['Authorization' => 'Bearer ' . $token]);
         $this->assertSame($result['code'], ResultCode::SUCCESS->value);
         $this->deletePermissions($roleCode);
@@ -88,14 +90,16 @@ class CrudControllerCase extends ControllerCase
     {
         $token = $this->token;
         $result = $this->put($uri . $entity->getKey());
-        $this->assertSame($result['code'], ResultCode::UNPROCESSABLE_ENTITY->value);
+        $this->assertSame($result['code'], ResultCode::UNAUTHORIZED->value);
         $result = $this->put($uri . $entity->id, [], ['Authorization' => 'Bearer ' . $token]);
-        $this->assertSame($result['code'], ResultCode::UNPROCESSABLE_ENTITY->value);
+        $this->assertSame($result['code'], ResultCode::FORBIDDEN->value);
         $result = $this->put($uri . $entity->getKey(), $fillable, ['Authorization' => 'Bearer ' . $token]);
         $this->assertSame($result['code'], ResultCode::FORBIDDEN->value);
         $this->assertFalse($this->hasPermissions($roleCode));
         $this->assertTrue($this->addPermissions($roleCode));
         $this->assertTrue($this->hasPermissions($roleCode));
+        $result = $this->put($uri . $entity->getKey(), [], ['Authorization' => 'Bearer ' . $token]);
+        $this->assertSame($result['code'], ResultCode::UNPROCESSABLE_ENTITY->value);
         $result = $this->put($uri . $entity->getKey(), $fillable, ['Authorization' => 'Bearer ' . $token]);
         $this->assertSame($result['code'], ResultCode::SUCCESS->value);
         $this->deletePermissions($roleCode);

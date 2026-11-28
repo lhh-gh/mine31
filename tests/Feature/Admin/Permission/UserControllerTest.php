@@ -58,7 +58,9 @@ final class UserControllerTest extends ControllerCase
         ];
         foreach ($attributes as $attribute) {
             $result = $this->post('/admin/user', [$attribute => '']);
-            self::assertSame(Arr::get($result, 'code'), ResultCode::UNPROCESSABLE_ENTITY->value);
+            self::assertSame(Arr::get($result, 'code'), ResultCode::UNAUTHORIZED->value);
+            $result = $this->post('/admin/user', [$attribute => ''], ['Authorization' => 'Bearer ' . $token]);
+            self::assertSame(Arr::get($result, 'code'), ResultCode::FORBIDDEN->value);
         }
         $fillAttributes = [
             'username' => Str::random(),
@@ -73,6 +75,10 @@ final class UserControllerTest extends ControllerCase
         self::assertFalse($this->hasPermissions('permission:user:save'));
         self::assertTrue($this->addPermissions('permission:user:save'));
         self::assertTrue($this->hasPermissions('permission:user:save'));
+        foreach ($attributes as $attribute) {
+            $result = $this->post('/admin/user', [$attribute => ''], ['Authorization' => 'Bearer ' . $token]);
+            self::assertSame(Arr::get($result, 'code'), ResultCode::UNPROCESSABLE_ENTITY->value);
+        }
         $result = $this->post('/admin/user', $fillAttributes, ['Authorization' => 'Bearer ' . $token]);
         self::assertSame(Arr::get($result, 'code'), ResultCode::SUCCESS->value);
         self::assertIsString($this->getToken(User::query()->where('username', $fillAttributes['username'])->first()));
@@ -123,7 +129,9 @@ final class UserControllerTest extends ControllerCase
         ]);
         $token = $this->token;
         $result = $this->put('/admin/user/' . $user->id);
-        self::assertSame(Arr::get($result, 'code'), ResultCode::UNPROCESSABLE_ENTITY->value);
+        self::assertSame(Arr::get($result, 'code'), ResultCode::UNAUTHORIZED->value);
+        $result = $this->put('/admin/user/' . $user->id, [], ['Authorization' => 'Bearer ' . $token]);
+        self::assertSame(Arr::get($result, 'code'), ResultCode::FORBIDDEN->value);
         $fillAttributes = [
             'username' => Str::random(),
             'user_type' => 100,
@@ -143,6 +151,8 @@ final class UserControllerTest extends ControllerCase
         self::assertFalse($this->hasPermissions('permission:user:update'));
         self::assertTrue($this->addPermissions('permission:user:update'));
         self::assertTrue($this->hasPermissions('permission:user:update'));
+        $result = $this->put('/admin/user/' . $user->id, [], ['Authorization' => 'Bearer ' . $token]);
+        self::assertSame(Arr::get($result, 'code'), ResultCode::UNPROCESSABLE_ENTITY->value);
         $result = $this->put('/admin/user/' . $user->id, $fillAttributes, ['Authorization' => 'Bearer ' . $token]);
         self::assertSame(Arr::get($result, 'code'), ResultCode::SUCCESS->value);
         $user->refresh();
@@ -164,7 +174,9 @@ final class UserControllerTest extends ControllerCase
         $user = $this->user;
         $token = $this->token;
         $result = $this->put('/admin/user');
-        self::assertSame(Arr::get($result, 'code'), ResultCode::UNPROCESSABLE_ENTITY->value);
+        self::assertSame(Arr::get($result, 'code'), ResultCode::UNAUTHORIZED->value);
+        $result = $this->put('/admin/user', [], ['Authorization' => 'Bearer ' . $token]);
+        self::assertSame(Arr::get($result, 'code'), ResultCode::FORBIDDEN->value);
         $fillAttributes = [
             'username' => Str::random(),
             'user_type' => 100,
@@ -185,6 +197,8 @@ final class UserControllerTest extends ControllerCase
         self::assertTrue($this->addPermissions('permission:user:update'));
         self::assertTrue($this->hasPermissions('permission:user:update'));
 
+        $result = $this->put('/admin/user', [], ['Authorization' => 'Bearer ' . $token]);
+        self::assertSame(Arr::get($result, 'code'), ResultCode::UNPROCESSABLE_ENTITY->value);
         $result = $this->put('/admin/user', $fillAttributes, ['Authorization' => 'Bearer ' . $token]);
         self::assertSame(Arr::get($result, 'code'), ResultCode::SUCCESS->value);
         $user->refresh();
