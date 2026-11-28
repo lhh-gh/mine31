@@ -89,6 +89,36 @@ final class PassportService extends IService implements CheckTokenInterface
         ];
     }
 
+    public function checkJwt(UnencryptedToken $token): void
+    {
+        $this->getJwt()->hasBlackList($token) && throw new JwtInBlackException();
+    }
+
+    public function logout(UnencryptedToken $token): void
+    {
+        $this->getJwt()->addBlackList($token);
+    }
+
+    public function getJwt(): JwtInterface
+    {
+        return $this->jwtFactory->get($this->jwt);
+    }
+
+    /**
+     * @return array<string,int|string>
+     */
+    public function refreshToken(UnencryptedToken $token): array
+    {
+        return value(static function (JwtInterface $jwt) use ($token) {
+            $jwt->addBlackList($token);
+            return [
+                'access_token' => $jwt->builderAccessToken($token->claims()->get(RegisteredClaims::ID))->toString(),
+                'refresh_token' => $jwt->builderRefreshToken($token->claims()->get(RegisteredClaims::ID))->toString(),
+                'expire_at' => (int) $jwt->getConfig('ttl', 0),
+            ];
+        }, $this->getJwt());
+    }
+
     /**
      * @return array<int,array{id:int,name:string}>
      */
@@ -141,35 +171,5 @@ final class PassportService extends IService implements CheckTokenInterface
             ])
             ->values()
             ->all();
-    }
-
-    public function checkJwt(UnencryptedToken $token): void
-    {
-        $this->getJwt()->hasBlackList($token) && throw new JwtInBlackException();
-    }
-
-    public function logout(UnencryptedToken $token): void
-    {
-        $this->getJwt()->addBlackList($token);
-    }
-
-    public function getJwt(): JwtInterface
-    {
-        return $this->jwtFactory->get($this->jwt);
-    }
-
-    /**
-     * @return array<string,int|string>
-     */
-    public function refreshToken(UnencryptedToken $token): array
-    {
-        return value(static function (JwtInterface $jwt) use ($token) {
-            $jwt->addBlackList($token);
-            return [
-                'access_token' => $jwt->builderAccessToken($token->claims()->get(RegisteredClaims::ID))->toString(),
-                'refresh_token' => $jwt->builderRefreshToken($token->claims()->get(RegisteredClaims::ID))->toString(),
-                'expire_at' => (int) $jwt->getConfig('ttl', 0),
-            ];
-        }, $this->getJwt());
     }
 }

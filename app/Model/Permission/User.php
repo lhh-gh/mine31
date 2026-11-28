@@ -90,7 +90,7 @@ final class User extends Model
         );
     }
 
-    public function deleted(Deleted $event)
+    public function deleted(Deleted $event): void
     {
         $this->roles()->detach();
         $this->policy()->delete();
@@ -101,7 +101,7 @@ final class User extends Model
         $this->attributes['password'] = password_hash((string) $value, \PASSWORD_DEFAULT);
     }
 
-    public function creating(Creating $event)
+    public function creating(Creating $event): void
     {
         if (! $this->isDirty('password')) {
             $this->resetPassword();
@@ -144,6 +144,9 @@ final class User extends Model
         return $this->roles()->whereRelation('menus', 'name', $permission)->exists();
     }
 
+    /**
+     * @return HasOne<Policy, $this>
+     */
     public function policy(): HasOne
     {
         return $this->hasOne(Policy::class, 'user_id', 'id');
@@ -166,9 +169,6 @@ final class User extends Model
 
     public function getPolicy(): ?Policy
     {
-        /**
-         * @var null|Policy $policy
-         */
         $policy = $this->policy()->first();
         if (! empty($policy)) {
             return $policy;

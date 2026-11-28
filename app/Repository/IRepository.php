@@ -33,6 +33,10 @@ abstract class IRepository
 
     public const PER_PAGE_PARAM_NAME = 'per_page';
 
+    /**
+     * @param Builder<T> $query
+     * @return Builder<T>
+     */
     public function handleSearch(Builder $query, array $params): Builder
     {
         return $query;
@@ -82,7 +86,6 @@ abstract class IRepository
      */
     public function create(array $data): mixed
     {
-        // @phpstan-ignore-next-line
         return $this->getQuery()->create($data);
     }
 
@@ -136,12 +139,19 @@ abstract class IRepository
         return $this->perQuery($this->getQuery(), $params)->first();
     }
 
+    /**
+     * @param Builder<T> $query
+     * @return Builder<T>
+     */
     public function perQuery(Builder $query, array $params): Builder
     {
         $this->startBoot($query, $params);
         return $this->handleSearch($query, $params);
     }
 
+    /**
+     * @return Builder<T>
+     */
     public function getQuery(): Builder
     {
         return $this->model->newQuery();

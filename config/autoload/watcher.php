@@ -11,6 +11,10 @@ declare(strict_types=1);
  */
 use Hyperf\Watcher\Driver\ScanFileDriver;
 
+if (! class_exists(ScanFileDriver::class)) {
+    return [];
+}
+
 return [
     'driver' => ScanFileDriver::class,
     'bin' => 'php',

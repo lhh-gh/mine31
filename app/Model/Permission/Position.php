@@ -61,6 +61,9 @@ class Position extends Model
         return $this->belongsToMany(User::class, 'user_position', 'position_id', 'user_id');
     }
 
+    /**
+     * @return HasOne<Policy, $this>
+     */
     public function policy(): HasOne
     {
         return $this->hasOne(Policy::class, 'position_id', 'id');
