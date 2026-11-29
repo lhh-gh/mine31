@@ -86,6 +86,8 @@
 
 `composer install` 会调用 [安装脚本](../installer/Script.php)，可能改写 `.env`、入口和包定义，执行迁移 / 种子并清理安装器；`post-autoload-dump` 还会清理 `runtime/container`。它属于安装操作，不能当作普通只读验证。已有依赖的文档或局部修复任务无需默认重装。
 
+`php bin/hyperf.php migrate` 只执行尚未运行的迁移，不负责恢复菜单。`php bin/hyperf.php db:seed` 会重跑种子，其中 [用户种子](../databases/seeders/user_seeder_20240926.php) 会清空用户和角色表。在当前 Hyperf 3.1 实现中，`db:seed --path=...` 将指定路径追加到已注册的种子目录，仍会执行默认目录中的种子，不能用它单独恢复菜单。相关源码依据见 [db-seed-001](../memory/pitfalls.md#db-seed-001)。
+
 上游 PR 要求格式、静态分析和测试，见贡献说明。格式化先限定到本次改动，避免全量 `composer cs-fix` 或 `pnpm run lint` 混入其他文件的编辑。仅修改说明文件时，核对链接和事实即可。
 
 ## Git 提交规范

@@ -16,6 +16,7 @@
 | project / 产品定位 / 通用后台 | 面向不同业务项目复用；模块内置与插件化的具体选择仍在讨论。 | [project-product-001](decisions.md#project-product-001) |
 | project / 插件清理 | 已卸载系统配置 `west/sys-settings` 与 TinyMCE `west/tinymce`，并移除对应源码和依赖。 | [project-plugins-001](decisions.md#project-plugins-001) |
 | message / 消息中心 / WebSocket | 参照 mine2 的消息中心，先设计，第一版包含 WebSocket；具体方案尚未实施。 | [message-center-001](decisions.md#message-center-001) |
+| db / 种子执行范围 | `db:seed --path` 会合并默认种子目录，用户种子会重置用户和角色。 | [db-seed-001](pitfalls.md#db-seed-001) |
 | 技术决策 / 业务约束 | 新增记录时使用统一字段，并在本索引登记模块和主题。 | [决策模板](decisions.md#记录模板) |
 | 排错 / 问题经验 | 记录已验证的症状、根因、解决方法和验证依据。 | [问题经验](pitfalls.md) |
 | 工程日志 / 部署 / 联调 | 记录目标、环境、最终状态、根因、修复、验证和后续事项。 | [工程日志模板](templates/engineering-log.md) |
