@@ -22,6 +22,7 @@ use App\Model\Permission\Position;
 use App\Model\Permission\Role;
 use App\Model\Permission\User;
 use App\Repository\Permission\UserRepository;
+use Lcobucci\JWT\Builder;
 use Lcobucci\JWT\Token\RegisteredClaims;
 use Lcobucci\JWT\UnencryptedToken;
 use Mine\Jwt\Factory;
@@ -40,7 +41,8 @@ final class PassportService extends IService implements CheckTokenInterface
     public function __construct(
         protected readonly UserRepository $repository,
         protected readonly Factory $jwtFactory,
-        protected readonly EventDispatcherInterface $dispatcher
+        protected readonly EventDispatcherInterface $dispatcher,
+        private readonly LoginSessionService $sessions
     ) {}
 
     /**
@@ -49,20 +51,21 @@ final class PassportService extends IService implements CheckTokenInterface
     public function login(string $username, string $password, Type $userType = Type::SYSTEM, string $ip = '0.0.0.0', string $browser = 'unknown', string $os = 'unknown'): array
     {
         $user = $this->repository->findByUnameType($username, $userType);
-        if (! $user->verifyPassword($password)) {
-            $this->dispatcher->dispatch(new UserLoginEvent($user, $ip, $os, $browser, false));
-            throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, trans('auth.password_error'));
-        }
-        if ($user->status->isDisable()) {
-            throw new BusinessException(ResultCode::DISABLED);
-        }
+        $result = $this->repository->withLockedUser($user->id, function (User $lockedUser) use ($password, $ip, $os, $browser): array {
+            if (! $lockedUser->verifyPassword($password)) {
+                $this->dispatcher->dispatch(new UserLoginEvent($lockedUser, $ip, $os, $browser, false));
+                throw new BusinessException(ResultCode::UNPROCESSABLE_ENTITY, trans('auth.password_error'));
+            }
+            if ($lockedUser->status->isDisable()) {
+                throw new BusinessException(ResultCode::DISABLED);
+            }
+            $sid = bin2hex(random_bytes(16));
+            [$access, $refresh] = $this->issueTokens((string) $lockedUser->id, $sid);
+            $this->sessions->open($lockedUser, $sid, $this->validUntil($access, $refresh));
+            return $this->tokenResponse($access, $refresh);
+        });
         $this->dispatcher->dispatch(new UserLoginEvent($user, $ip, $os, $browser));
-        $jwt = $this->getJwt();
-        return [
-            'access_token' => $jwt->builderAccessToken((string) $user->id)->toString(),
-            'refresh_token' => $jwt->builderRefreshToken((string) $user->id)->toString(),
-            'expire_at' => (int) $jwt->getConfig('ttl', 0),
-        ];
+        return $result;
     }
 
     /**
@@ -92,10 +95,12 @@ final class PassportService extends IService implements CheckTokenInterface
     public function checkJwt(UnencryptedToken $token): void
     {
         $this->getJwt()->hasBlackList($token) && throw new JwtInBlackException();
+        $this->sessions->check($token);
     }
 
     public function logout(UnencryptedToken $token): void
     {
+        $this->sessions->logout($token);
         $this->getJwt()->addBlackList($token);
     }
 
@@ -109,14 +114,44 @@ final class PassportService extends IService implements CheckTokenInterface
      */
     public function refreshToken(UnencryptedToken $token): array
     {
-        return value(static function (JwtInterface $jwt) use ($token) {
-            $jwt->addBlackList($token);
-            return [
-                'access_token' => $jwt->builderAccessToken($token->claims()->get(RegisteredClaims::ID))->toString(),
-                'refresh_token' => $jwt->builderRefreshToken($token->claims()->get(RegisteredClaims::ID))->toString(),
-                'expire_at' => (int) $jwt->getConfig('ttl', 0),
-            ];
-        }, $this->getJwt());
+        $this->checkJwt($token);
+        [$access, $refresh] = $this->issueTokens(
+            $token->claims()->get(RegisteredClaims::ID),
+            $token->claims()->get('sid')
+        );
+        $this->getJwt()->addBlackList($token);
+        $this->sessions->refresh($token, $this->validUntil($access, $refresh));
+        return $this->tokenResponse($access, $refresh);
+    }
+
+    /** @return array{UnencryptedToken, UnencryptedToken} */
+    private function issueTokens(string $userId, string $sid): array
+    {
+        $claims = static fn (Builder $builder): Builder => $builder
+            ->withClaim('sid', $sid)->withClaim('nonce', bin2hex(random_bytes(16)));
+        return [
+            $this->getJwt()->builderAccessToken($userId, $claims),
+            $this->getJwt()->builderRefreshToken($userId, $claims),
+        ];
+    }
+
+    private function validUntil(UnencryptedToken $access, UnencryptedToken $refresh): int
+    {
+        // 当前 JWT 解析器使用 ttl / refresh_ttl 作为 leeway，登记覆盖两种实际接受窗口。
+        return max(
+            $access->claims()->get(RegisteredClaims::EXPIRATION_TIME)->getTimestamp() + (int) $this->getJwt()->getConfig('ttl', 3600),
+            $refresh->claims()->get(RegisteredClaims::EXPIRATION_TIME)->getTimestamp() + (int) $this->getJwt()->getConfig('refresh_ttl', 7200)
+        ) + 1;
+    }
+
+    /** @return array{access_token: string, refresh_token: string, expire_at: int} */
+    private function tokenResponse(UnencryptedToken $access, UnencryptedToken $refresh): array
+    {
+        return [
+            'access_token' => $access->toString(),
+            'refresh_token' => $refresh->toString(),
+            'expire_at' => (int) $this->getJwt()->getConfig('ttl', 0),
+        ];
     }
 
     /**

@@ -17,7 +17,14 @@ en:
   explain: Explain
   action: Action
   whetherReceiveMsg: Whether receive message
-  whetherMultiDeviceLogin: Whether multi-device login
+  whetherMultiDeviceLogin: Allow multi-device login
+  multiDeviceEnabled: Allow this account to stay signed in on multiple devices or browsers.
+  multiDeviceDisabled: Only one sign-in is allowed. Signing in elsewhere will sign you out here.
+  multiDeviceConfirm: Turning this off keeps this sign-in and immediately revokes all other sign-ins. Continue?
+  multiDeviceSaved: Login settings saved.
+  multiDeviceClosed: Multi-device login disabled. Other sign-ins have been revoked.
+  loginSettingsUnavailable: Unable to confirm login settings. Please retry.
+  retry: Retry
   userinfo:
     nickname: Nick name
     username: Account
@@ -36,7 +43,14 @@ zh_CN:
   explain: 说明
   action: 动作
   whetherReceiveMsg: 是否接收消息
-  whetherMultiDeviceLogin: 是否多设备登录
+  whetherMultiDeviceLogin: 允许多设备登录
+  multiDeviceEnabled: 允许同一账号在多个设备或浏览器同时登录。
+  multiDeviceDisabled: 仅保留一个登录；在其他地方登录会使当前登录失效。
+  multiDeviceConfirm: 关闭后将保留本次登录，其他设备或浏览器的登录将立即失效。是否继续？
+  multiDeviceSaved: 登录设置已保存。
+  multiDeviceClosed: 已关闭多设备登录，其他登录已失效。
+  loginSettingsUnavailable: 无法确认登录设置，请重试。
+  retry: 重试
   userinfo:
     nickname: 昵称
     username: 账号
@@ -55,7 +69,14 @@ zh_TW:
   explain: 説明
   action: 動作
   whetherReceiveMsg: 是否接受消息
-  whetherMultiDeviceLogin: 是否多設備登錄
+  whetherMultiDeviceLogin: 允許多設備登錄
+  multiDeviceEnabled: 允許同一賬號在多個設備或瀏覽器同時登錄。
+  multiDeviceDisabled: 僅保留一個登錄；在其他地方登錄會使當前登錄失效。
+  multiDeviceConfirm: 關閉後將保留本次登錄，其他設備或瀏覽器的登錄將立即失效。是否繼續？
+  multiDeviceSaved: 登錄設置已保存。
+  multiDeviceClosed: 已關閉多設備登錄，其他登錄已失效。
+  loginSettingsUnavailable: 無法確認登錄設置，請重試。
+  retry: 重試
   userinfo:
     nickname: 昵稱
     username: 賬號
@@ -72,6 +93,7 @@ import UcContainer from './components/container.vue'
 import UcModifyInfo from './components/modify-info.vue'
 import UcTitle from './components/title.vue'
 import { useMessage } from '@/hooks/useMessage.ts'
+import { getLoginSettings, saveLoginSettings } from '@/modules/base/api/permission'
 
 const modalRef = ref()
 const selected = ref('profile')
@@ -83,6 +105,70 @@ const tabOptions = reactive([
 ])
 
 const msg = useMessage()
+const allowMultiDeviceLogin = ref(false)
+const loginSettingsLoaded = ref(false)
+const loginSettingsLoading = ref(false)
+const loginSettingsSaving = ref(false)
+
+async function loadLoginSettings() {
+  if (loginSettingsLoading.value || loginSettingsSaving.value) {
+    return
+  }
+  loginSettingsLoading.value = true
+  loginSettingsLoaded.value = false
+  try {
+    const { data } = await getLoginSettings()
+    allowMultiDeviceLogin.value = data.allow_multi_device_login
+    loginSettingsLoaded.value = true
+  }
+  catch {
+    msg.error(t('loginSettingsUnavailable'))
+  }
+  finally {
+    loginSettingsLoading.value = false
+  }
+}
+
+async function changeLoginSettings(): Promise<boolean> {
+  if (!loginSettingsLoaded.value || loginSettingsLoading.value || loginSettingsSaving.value) {
+    return false
+  }
+  const allow = !allowMultiDeviceLogin.value
+  let reloadSettings = false
+  loginSettingsSaving.value = true
+  try {
+    if (!allow) {
+      try {
+        await msg.confirm(t('multiDeviceConfirm'))
+      }
+      catch {
+        return false
+      }
+    }
+    try {
+      const { data } = await saveLoginSettings({ allow_multi_device_login: allow })
+      allowMultiDeviceLogin.value = data.allow_multi_device_login
+      msg.success(t(data.allow_multi_device_login ? 'multiDeviceSaved' : 'multiDeviceClosed'))
+    }
+    catch {
+      reloadSettings = true
+    }
+  }
+  finally {
+    loginSettingsSaving.value = false
+  }
+  if (reloadSettings) {
+    await loadLoginSettings()
+  }
+  // 开关值以服务端响应为准，不在保存完成后再次自动翻转。
+  return false
+}
+
+watch(selected, (value) => {
+  if (value === 'setting') {
+    loadLoginSettings()
+  }
+})
 
 const displayUserInfo = computed(() => userStore.getUserInfo() ?? {})
 const avatar = ref<string>(userStore.getUserInfo()?.avatar ?? '')
@@ -177,9 +263,21 @@ watch(avatar, async (val: string | undefined) => {
                 {{ t('whetherMultiDeviceLogin') }}
               </div>
               <div class="desc-value">
-                <!--                <m-switch v-model="form.multiDeviceLogin" /> -->
+                <el-switch
+                  :model-value="allowMultiDeviceLogin"
+                  :aria-label="t('whetherMultiDeviceLogin')"
+                  :loading="loginSettingsLoading || loginSettingsSaving"
+                  :disabled="!loginSettingsLoaded || loginSettingsLoading || loginSettingsSaving"
+                  :before-change="changeLoginSettings"
+                />
+                <m-button v-if="!loginSettingsLoaded && !loginSettingsLoading" class="ml-3" @click="loadLoginSettings">
+                  {{ t('retry') }}
+                </m-button>
               </div>
             </div>
+            <p v-if="loginSettingsLoaded" class="px-3 pt-2 text-xs text-gray-5">
+              {{ t(allowMultiDeviceLogin ? 'multiDeviceEnabled' : 'multiDeviceDisabled') }}
+            </p>
           </li>
         </ul>
       </div>

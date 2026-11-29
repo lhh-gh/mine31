@@ -17,7 +17,7 @@ import { ResultCode } from './ResultCode.ts'
 
 const { isLoading } = useNProgress()
 const cache = useCache()
-const requestList = ref<any[]>([])
+const requestList = ref<Array<(error?: unknown) => void>>([])
 const isRefreshToken = ref<boolean>(false)
 
 function createHttp(baseUrl: string | null = null, config: AxiosRequestConfig = {}): AxiosInstance {
@@ -109,15 +109,19 @@ http.interceptors.response.use(
               await useUserStore().logout()
             }
           }
+          const rejectWaitingRequests = (error: unknown) => {
+            requestList.value.forEach(cb => cb(error))
+            requestList.value = []
+          }
           // 检查token是否需要刷新
           if (userStore.isLogin && !isRefreshToken.value) {
             isRefreshToken.value = true
-            if (!cache.get('refresh_token')) {
-              await logout()
-              break
-            }
-
             try {
+              if (!cache.get('refresh_token')) {
+                rejectWaitingRequests(response.data)
+                await logout()
+                break
+              }
               const refreshTokenResponse = await createHttp(null, {
                 headers: {
                   Authorization: `Bearer ${cache.get('refresh_token')}`,
@@ -125,6 +129,7 @@ http.interceptors.response.use(
               }).post('/admin/passport/refresh')
 
               if (refreshTokenResponse.data.code !== 200) {
+                rejectWaitingRequests(refreshTokenResponse.data)
                 await logout()
                 break
               }
@@ -136,29 +141,36 @@ http.interceptors.response.use(
                 cache.set('refresh_token', data.refresh_token)
 
                 config.headers!.Authorization = `Bearer ${userStore.token}`
-                requestList.value.map((cb: any) => cb())
+                requestList.value.forEach(cb => cb())
                 requestList.value = []
                 return http(config)
               }
             }
-            // eslint-disable-next-line unused-imports/no-unused-vars
-            catch (e: any) {
-              requestList.value.map((cb: any) => cb())
+            catch (e: unknown) {
+              rejectWaitingRequests(e)
               await logout()
               break
             }
             finally {
-              requestList.value = []
+              rejectWaitingRequests(response.data)
               isRefreshToken.value = false
             }
           }
-          else {
-            return new Promise((resolve) => {
-              requestList.value.push(() => {
+          else if (userStore.isLogin && isRefreshToken.value) {
+            return new Promise((resolve, reject) => {
+              requestList.value.push((error) => {
+                if (error !== undefined) {
+                  reject(error)
+                  return
+                }
                 config.headers!.Authorization = `Bearer ${cache.get('token')}`
                 resolve(http(config))
               })
             })
+          }
+          else {
+            await logout()
+            break
           }
         }
         case ResultCode.DISABLED: {

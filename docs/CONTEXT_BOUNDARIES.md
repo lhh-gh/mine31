@@ -57,6 +57,7 @@ CodeGraph 的使用条件以 [AGENTS.md](../AGENTS.md) 为准：存在 `.codegra
 - [API V1 登录入口](../app/Http/Api/Controller/V1/UserController.php) 保留 `your login logic here`，当前只是请求校验及成功响应示例，不能当成已完成的登录实现。
 - [前端 E2E 用例](../web/tests/e2e/example.spec.ts) 访问 Playwright 官方网站，未覆盖 MineAdmin 登录、权限或 CRUD。测试通过不代表这些业务流程已验证。
 - 后端测试引导使用项目配置；[phpunit.xml.dist](../phpunit.xml.dist) 未单独指定隔离数据库，不能仅凭测试命令或环境名认定数据安全。
+- 账号登录设置另有 [专用配置](../phpunit.login-settings.xml)，使用内存 SQLite 和测试自建的 Unix socket Redis，不读取项目运行配置；[前端 Node 测试](../web/tests/login-settings.test.mjs) 验证实际页面及 HTTP 源码的局部行为。它们不代替真实 MySQL 多进程锁及浏览器联调，范围见 [账号设置验证](ACCOUNT_LOGIN_SETTINGS_DESIGN.md#验证)。
 - 依赖目录存在、PHP 扩展可用或页面能启动，都不能证明数据库连接、Redis、登录和业务链路已验证。运行环境状态以当前任务实际检查为准。
 
 上述事实以当前源码为依据，相关实现改变时同步维护；不把本次机器上的临时工具版本、端口占用或服务状态写成长久承诺。

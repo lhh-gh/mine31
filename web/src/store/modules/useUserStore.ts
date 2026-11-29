@@ -15,6 +15,7 @@ import * as PermissionApi from '~/base/api/permission.ts'
 import type { MenuVo, RoleVo } from '~/base/api/permission.ts'
 import type { CurrentUserDepartmentVo, CurrentUserInfo, CurrentUserPositionVo, CurrentUserRoleVo } from '~/base/api/user.ts'
 import { recursionGetKey } from '@/utils/recursionGetKey.ts'
+import { useMessage } from '@/hooks/useMessage.ts'
 
 export interface LoginParams {
   username: string
@@ -149,6 +150,24 @@ const useUserStore = defineStore(
       })
     }
 
+    async function signOut() {
+      let revokeFailed = false
+      try {
+        await useHttp().post('/admin/passport/logout')
+      }
+      catch {
+        revokeFailed = isLogin.value
+      }
+      finally {
+        if (isLogin.value) {
+          await logout()
+        }
+      }
+      if (revokeFailed) {
+        useMessage().warning(useTrans('mineAdmin.userBar.logoutLocalOnly'))
+      }
+    }
+
     function setLanguage(langName: string) {
       if (!langName || typeof langName !== 'string' || !langName.trim()) {
         return false
@@ -257,6 +276,7 @@ const useUserStore = defineStore(
       isLogin,
       login,
       logout,
+      signOut,
       getDropdownMenu,
       getDropdownMenuState,
       setDropdownMenuState,

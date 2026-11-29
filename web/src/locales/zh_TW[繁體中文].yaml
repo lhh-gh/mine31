@@ -85,6 +85,7 @@ mineAdmin:
     hideState: 隱藏用戶欄
     systemInfo: 系統信息
     logout: 退出系統
+    logoutLocalOnly: 已退出本機登入，無法確認伺服器是否已撤銷本次會話。
     shortcuts: 快捷鍵介紹
     clearCache: 清除緩存
     uc: 用戶中心

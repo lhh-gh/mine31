@@ -36,6 +36,7 @@ use Hyperf\DbConnection\Model\Model;
  * @property string $login_ip 最后登陆IP
  * @property string $login_time 最后登陆时间
  * @property array $backend_setting 后台设置数据
+ * @property bool $allow_multi_device_login 是否允许多设备登录
  * @property int $created_by 创建者
  * @property int $updated_by 更新者
  * @property Carbon $created_at 创建时间
@@ -78,6 +79,7 @@ final class User extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'backend_setting' => 'json',
+        'allow_multi_device_login' => 'boolean',
     ];
 
     public function roles(): BelongsToMany

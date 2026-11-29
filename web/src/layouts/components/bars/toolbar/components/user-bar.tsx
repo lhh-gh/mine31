@@ -49,7 +49,7 @@ export default defineComponent({
       {
         label: 'mineAdmin.userBar.logout',
         icon: 'hugeicons:logout-04',
-        handle: () => userStore.logout(),
+        handle: () => userStore.signOut(),
       },
     ]
 

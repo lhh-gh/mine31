@@ -25,6 +25,18 @@ export function getRoles(): Promise<ResponseStruct<RoleVo[]>> {
   return useHttp().get('/admin/permission/roles')
 }
 
+export interface LoginSettings {
+  allow_multi_device_login: boolean
+}
+
+export function getLoginSettings(): Promise<ResponseStruct<LoginSettings>> {
+  return useHttp().get('/admin/permission/login-settings')
+}
+
+export function saveLoginSettings(data: LoginSettings): Promise<ResponseStruct<LoginSettings>> {
+  return useHttp().put('/admin/permission/login-settings', data)
+}
+
 export {
   MenuVo,
   RoleVo,

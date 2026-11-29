@@ -85,6 +85,7 @@ mineAdmin:
     hideState: Hidden User bar
     systemInfo: System information
     logout: Logout
+    logoutLocalOnly: Local sign-in cleared. Unable to confirm that the server revoked this session.
     shortcuts: Introduction to shortcuts
     clearCache: Clear cache
     uc: User center

@@ -35,6 +35,27 @@ final class UserRepository extends IRepository
             ->firstOrFail();
     }
 
+    public function findLoginSettings(int $userId): User
+    {
+        // @phpstan-ignore-next-line
+        return $this->model->newQuery()->useWritePdo()
+            ->select(['id', 'status', 'allow_multi_device_login'])->findOrFail($userId);
+    }
+
+    /**
+     * @template T
+     * @param \Closure(User): T $callback
+     * @return T
+     */
+    public function withLockedUser(int $userId, \Closure $callback): mixed
+    {
+        return $this->model->getConnection()->transaction(function () use ($userId, $callback) {
+            /** @var User $user */
+            $user = $this->model->newQuery()->useWritePdo()->lockForUpdate()->findOrFail($userId);
+            return $callback($user);
+        });
+    }
+
     public function handleSearch(Builder $query, array $params): Builder
     {
         return $query

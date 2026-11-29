@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace App\Http\Admin\Controller;
 
 use App\Exception\BusinessException;
+use App\Http\Admin\Request\Permission\LoginSettingsRequest;
 use App\Http\Admin\Request\Permission\PermissionRequest;
 use App\Http\Common\Controller\AbstractController;
 use App\Http\Common\Middleware\AccessTokenMiddleware;
@@ -22,14 +23,17 @@ use App\Http\CurrentUser;
 use App\Model\Enums\User\Status;
 use App\Repository\Permission\MenuRepository;
 use App\Repository\Permission\RoleRepository;
+use App\Schema\LoginSettingsSchema;
 use App\Schema\MenuSchema;
 use App\Schema\RoleSchema;
+use App\Service\LoginSessionService;
 use App\Service\Permission\UserService;
 use Hyperf\Collection\Arr;
 use Hyperf\HttpServer\Annotation\Middleware;
 use Hyperf\Swagger\Annotation\Get;
 use Hyperf\Swagger\Annotation\HyperfServer;
 use Hyperf\Swagger\Annotation\Post;
+use Hyperf\Swagger\Annotation\Put;
 use Mine\Swagger\Attributes\PageResponse;
 use Mine\Swagger\Attributes\ResultResponse;
 
@@ -41,7 +45,8 @@ final class PermissionController extends AbstractController
         private readonly CurrentUser $currentUser,
         private readonly MenuRepository $repository,
         private readonly RoleRepository $roleRepository,
-        private readonly UserService $userService
+        private readonly UserService $userService,
+        private readonly LoginSessionService $loginSessions
     ) {}
 
     #[Get(
@@ -86,6 +91,35 @@ final class PermissionController extends AbstractController
                 ? $this->roleRepository->list(['status' => Status::Normal])
                 : $this->currentUser->user()->getRoles(['name', 'code', 'remark'])
         );
+    }
+
+    #[Get(
+        path: '/admin/permission/login-settings',
+        operationId: 'getLoginSettings',
+        summary: '获取当前账号登录设置',
+        security: [['Bearer' => [], 'ApiKey' => []]],
+        tags: ['权限']
+    )]
+    #[ResultResponse(instance: new Result(data: LoginSettingsSchema::class))]
+    public function loginSettings(): Result
+    {
+        return $this->success($this->loginSessions->settings($this->currentUser->id()));
+    }
+
+    #[Put(
+        path: '/admin/permission/login-settings',
+        operationId: 'updateLoginSettings',
+        summary: '更新当前账号登录设置',
+        security: [['Bearer' => [], 'ApiKey' => []]],
+        tags: ['权限']
+    )]
+    #[ResultResponse(instance: new Result(data: LoginSettingsSchema::class))]
+    public function updateLoginSettings(LoginSettingsRequest $request): Result
+    {
+        return $this->success($this->loginSessions->updateSettings(
+            $this->currentUser->getToken(),
+            $request->validated()['allow_multi_device_login']
+        ));
     }
 
     #[Post(

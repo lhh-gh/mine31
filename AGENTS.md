@@ -59,7 +59,7 @@ flowchart LR
 
 ### 登录、权限与操作日志
 
-- [PassportController](app/Http/Admin/Controller/PassportController.php) 提供 `POST /admin/passport/login`、`GET /admin/passport/getInfo`、`POST /admin/passport/refresh`、`POST /admin/passport/logout`。[PassportService](app/Service/PassportService.php) 校验密码和用户状态、触发登录事件、生成访问令牌与刷新令牌，并处理令牌黑名单。
+- [PassportController](app/Http/Admin/Controller/PassportController.php) 提供 `POST /admin/passport/login`、`GET /admin/passport/getInfo`、`POST /admin/passport/refresh`、`POST /admin/passport/logout`。[PassportService](app/Service/PassportService.php) 校验密码和用户状态、触发登录事件、生成访问令牌与刷新令牌，并处理令牌黑名单；[LoginSessionService](app/Service/LoginSessionService.php) 统一校验访问与刷新会话。用户中心提供账号级多设备开关，关闭保留当前会话，规则与首次上线步骤见 [账号登录设置](docs/ACCOUNT_LOGIN_SETTINGS_DESIGN.md)。
 - `AccessTokenMiddleware` 复用 JWT 包的令牌校验；[dependencies.php](config/autoload/dependencies.php) 将 `CheckTokenInterface` 绑定到 `PassportService`。[CurrentUser](app/Http/CurrentUser.php) 使用协程 Context 保存当前请求的用户；请求状态应按此模式管理。
 - [PermissionMiddleware](app/Http/Admin/Middleware/PermissionMiddleware.php) 拒绝禁用用户，对超级管理员放行，再检查类与方法的 `Permission` 声明。权限码通过 `User::hasPermission()` 按“用户 → 角色 → 菜单”的关系匹配菜单 `name`，声明内支持 AND / OR。
 - 数据范围由 `DataScope` Attributes、[DataScopeAspect](app/Library/DataPermission/Aspects/DataScopeAspect.php)、协程上下文和查询条件协作实现。当前切面在查询上增加过滤，`update` 和 `delete` 分支直接继续执行；写入功能需明确校验目标记录的数据权限。
