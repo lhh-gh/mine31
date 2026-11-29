@@ -9,9 +9,9 @@ declare(strict_types=1);
  * @contact  root@imoi.cn
  * @license  https://github.com/mineadmin/MineAdmin/blob/master/LICENSE
  */
+use App\Listener\DbQueryExecutedListener;
 use Hyperf\ExceptionHandler\Listener\ErrorExceptionHandler;
 use Mine\Core\Subscriber\BootApplicationSubscriber;
-use Mine\Core\Subscriber\DbQueryExecutedSubscriber;
 use Mine\Core\Subscriber\FailToHandleSubscriber;
 use Mine\Core\Subscriber\QueueHandleSubscriber;
 use Mine\Core\Subscriber\ResumeExitCoordinatorSubscriber;
@@ -25,7 +25,7 @@ return [
     // 处理程序启动
     BootApplicationSubscriber::class,
     // 处理 sql 执行
-    DbQueryExecutedSubscriber::class,
+    DbQueryExecutedListener::class,
     // 处理命令异常
     FailToHandleSubscriber::class,
     // 处理 worker 退出

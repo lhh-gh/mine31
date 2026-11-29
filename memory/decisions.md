@@ -43,6 +43,19 @@
 - 依据：用户在 2026-11-29 明确要求卸载系统配置和另一个插件，并确认后者为 TinyMCE；实际执行插件卸载命令并核对代码、依赖及数据库残留。
 - 后续边界：本次移除不代表新的系统配置或消息中心已实施；通用后台定位见 [project-product-001](#project-product-001)，消息中心仍遵循 [设计稿](../docs/MESSAGE_CENTER_DESIGN.md)。
 
+## log-design-001
+
+- 主题：MineAdmin 3.x 的 SQL、普通日志分流与慢查询记录。
+- 确认日期：2026-11-29。
+- 状态：有效；日志分流及慢查询均已实施，完成静态检查与临时目录事件验证，尚未重启服务或执行数据库联调。
+- 适用范围：mine31 的后端日志基础设施。
+- 已确认需求：用户要求参考 mine2 分开记录 SQL 与普通日志，先设计并减少改动；进一步要求调试模式也保存 SQL，采用新增监听器与替换注册的两文件方案。随后授权按慢查询设计实施，在已有分流基础上扩展两个现有文件。
+- 当前实现：[项目 SQL 监听器](../app/Listener/DbQueryExecutedListener.php) 始终通过 get('sql', 'sql') 写 SQL 文件，达到阈值时额外通过 get('sql_slow', 'sql_slow') 写 Warning 慢查询；debug 配置为 true 时输出一次 Info 控制台。[listeners.php](../config/autoload/listeners.php) 保持唯一显式注册；[logger.php](../config/autoload/logger.php) 保留 default / sql 并增加 sql_slow。累计生产代码涉及三个文件，单文件配置回调方案已替代。
+- 慢查询配置：用户将默认阈值指定为 300ms；`SQL_SLOW_MS` 默认 300，正数启用、0 关闭，支持小数；阈值在构造监听器时读取一次，常驻服务重启加载环境配置。慢查询保留在全量 SQL 文件，同时进入独立日期文件，附带 duration_ms、threshold_ms 与现有请求 ID；具体规则见 [慢查询配置](../docs/LOGGING_DESIGN.md#慢查询配置)。
+- 范围：沿用 SQL 展示、日期文件和日志格式；失败查询沿用异常日志，未实现数据库服务器慢日志、EXPLAIN、告警或管理页面。具体行为与生效方式见 [日志说明](../docs/LOGGING_DESIGN.md)。
+- 验证：本轮监听器与 logger.php 的语法、格式及 PHPStan level 5 检查通过；使用实际 DI、LoggerFactory 和 EventDispatcher 在临时目录验证 299 / 300 / 301ms、空耗时、0 关闭、自定义 250.5ms 阈值，两种 debug 模式下每个目标文件只写一次且控制台只输出一次。普通日志分流、上下文、请求 ID、唯一注册与无关事件忽略均通过；未启动服务或连接真实数据库。
+- 慢查询依据：当前依赖的 [QueryExecuted](../vendor/hyperf/database/src/Events/QueryExecuted.php) 明确 `time` 为可空浮点数、单位为毫秒；同一监听器完成 SQL 分流与耗时判断，减少注册和重复格式处理。
+
 ## 记录模板
 
 新增记录时替换占位字段，使用稳定的模块与编号作为标题，并在 [记忆索引](README.md#记忆索引) 中添加入口。

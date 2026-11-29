@@ -55,4 +55,25 @@ return [
             'class' => UuidRequestIdProcessor::class,
         ],
     ],
+    'sql_slow' => [
+        'threshold_ms' => (float) env('SQL_SLOW_MS', 300),
+        'handler' => [
+            'class' => RotatingFileHandler::class,
+            'constructor' => [
+                'filename' => BASE_PATH . '/runtime/logs/sql-slow.log',
+                'level' => Level::Warning,
+            ],
+        ],
+        'formatter' => [
+            'class' => LineFormatter::class,
+            'constructor' => [
+                'format' => null,
+                'dateFormat' => 'Y-m-d H:i:s',
+                'allowInlineLineBreaks' => true,
+            ],
+        ],
+        'processor' => [
+            'class' => UuidRequestIdProcessor::class,
+        ],
+    ],
 ];

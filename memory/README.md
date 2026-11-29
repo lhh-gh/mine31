@@ -17,6 +17,9 @@
 | project / 插件清理 | 已卸载系统配置 `west/sys-settings` 与 TinyMCE `west/tinymce`，并移除对应源码和依赖。 | [project-plugins-001](decisions.md#project-plugins-001) |
 | message / 消息中心 / WebSocket | 参照 mine2 的消息中心，先设计，第一版包含 WebSocket；具体方案尚未实施。 | [message-center-001](decisions.md#message-center-001) |
 | db / 种子执行范围 | `db:seed --path` 会合并默认种子目录，用户种子会重置用户和角色。 | [db-seed-001](pitfalls.md#db-seed-001) |
+| log / MineAdmin 2.0 参考实现 | `mine2` 按配置组拆分 SQL 与普通日志；`CONSOLE_SQL` 同时控制 SQL 文件和控制台输出。 | [log-mine2-001](pitfalls.md#log-mine2-001) |
+| log / MineAdmin 3.x 日志分流 / 慢查询 | 已实施；SQL 始终写文件，debug 模式输出一次控制台；慢查询默认 300ms、0 关闭，已完成静态及临时事件验证。 | [log-design-001](decisions.md#log-design-001) |
+| log / 查询事件中的日志写入异常 | 慢日志写入异常已隔离并降级到 stderr，降级失败也不影响查询返回；已完成故障回归验证。 | [log-query-io-001](pitfalls.md#log-query-io-001) |
 | 技术决策 / 业务约束 | 新增记录时使用统一字段，并在本索引登记模块和主题。 | [决策模板](decisions.md#记录模板) |
 | 排错 / 问题经验 | 记录已验证的症状、根因、解决方法和验证依据。 | [问题经验](pitfalls.md) |
 | 工程日志 / 部署 / 联调 | 记录目标、环境、最终状态、根因、修复、验证和后续事项。 | [工程日志模板](templates/engineering-log.md) |
