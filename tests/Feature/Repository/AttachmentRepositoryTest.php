@@ -31,7 +31,7 @@ final class AttachmentRepositoryTest extends AbstractTestRepository
     {
         /*
          * @property int $id 主键
-         * @property string $storage_mode 存储模式 (1 本地 2 阿里云 3 七牛云 4 腾讯云)
+         * @property string $storage_mode 存储模式 (local 本地 oss 阿里云 qiniu 七牛云 cos 腾讯云)
          * @property string $origin_name 原文件名
          * @property string $object_name 新文件名
          * @property string $hash 文件hash
@@ -49,7 +49,7 @@ final class AttachmentRepositoryTest extends AbstractTestRepository
          * @property string $remark 备注
          */
         return [
-            'storage_mode' => random_int(1, 4),
+            'storage_mode' => ['local', 'oss', 'qiniu', 'cos'][random_int(0, 3)],
             'origin_name' => Str::random(),
             'object_name' => Str::random(),
             'hash' => Str::random(),

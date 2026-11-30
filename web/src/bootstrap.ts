@@ -14,6 +14,7 @@ import * as directives from '@/directives'
 import useThemeColor from '@/hooks/useThemeColor'
 import { setupI18n } from '@/i18n'
 import useTabStore from '@/store/modules/useTabStore.ts'
+import useSiteStore from '@/store/modules/useSiteStore'
 import toolbars from '@/utils/toolbars.ts'
 import ElementPlus from 'element-plus'
 import router from './router'
@@ -87,6 +88,7 @@ function registerDirectives(app: App) {
 async function bootstrap(app: App): Promise<void> {
   await initProvider(app)
   app.use(pinia)
+  useSiteStore().init()
   app.use(router)
   app.use(ElementPlus, {})
   registerDirectives(app)

@@ -154,3 +154,140 @@ basePost:
     attachmentList: 附件列表
     attachmentUpload: 上傳附件
     attachmentDelete: 刪除附件
+
+baseSystemConfig:
+  imageTypes: 圖片類型
+  fileTypes: 檔案類型
+  suffixHint: '使用逗號分隔，例如 jpg,jpeg,png'
+  title: 系統配置
+  subtitle: 站點資訊、上傳限制和自訂配置
+  reload: 重新載入
+  manage: 管理分組與配置項
+  managerTitle: 分組與配置項
+  unsaved: 目前配置尚未儲存，繼續後將捨棄輸入。
+  unsavedTitle: 未儲存的配置
+  jsonError: JSON 格式無效，請檢查配置值
+  saved: 配置已儲存
+  storageChanged: 儲存配置已更新；儲存上傳限制前請重新載入最新版本
+  uploadHelp: 副檔名使用逗號分隔；大小單位為 MiB。伺服器驗證副檔名、實際 MIME 和大小，部署上傳上限也需允許對應大小。
+  secretReplace: 已設定，填寫新值替換
+  secretEnter: 填寫敏感值
+  empty: 此分組尚無配置項，可在結構管理中新增
+  saveLimits: 儲存上傳限制
+  saveConfig: 儲存配置
+  version: 版本
+  closeUnsaved: 輸入尚未儲存，關閉後將捨棄修改。
+  closeEdit: 關閉編輯
+  text: 文字
+  textarea: 文字區域
+  number: 數字
+  select: 下拉
+  radio: 單選
+  checkbox: 複選
+  switch: 開關
+  image: 圖片
+  json: JSON 物件
+  array: JSON 陣列
+  required: 請填寫名稱和固定識別碼
+  jsonOptionsError: JSON 格式無效，請檢查配置值和選項
+  saveDone: 已儲存
+  deleteTitle: 刪除配置
+  deleted: 已刪除
+  addGroup: 新增分組
+  editGroup: 編輯分組
+  deleteGroup: 刪除分組
+  addItem: 新增配置項
+  definitionHelp: 識別碼建立後固定；內建定義受保護。自訂配置需由業務程式接入後產生業務行為。
+  name: 名稱
+  key: 識別碼
+  control: 控制項
+  sort: 排序
+  attributes: 屬性
+  builtin: 內建
+  sensitive: 敏感
+  actions: 操作
+  edit: 編輯
+  delete: 刪除
+  protected: 定義受保護
+  group: 分組
+  item: 配置項
+  add: 新增
+  groupCode: 分組編碼
+  identifierHint: 小寫字母、數字、底線
+  itemKey: 配置識別碼
+  belongsGroup: 所屬分組
+  controlType: 控制項類型
+  options: 選項
+  sensitiveConfig: 敏感配置
+  replaceValue: 替換敏感值
+  keepSecret: 填寫新值替換；不勾選保留原值
+  value: 配置值
+  remark: 備註
+  cancel: 取消
+  save: 儲存
+  local: 本地
+  oss: 阿里雲 OSS
+  qiniu: 七牛雲
+  cos: 騰訊雲 COS
+  privateBucketTitle: 支援私有儲存桶
+  privateBucketHelp: 請在雲端平台設定儲存桶與檔案的存取權限。後台圖片需登入並具有素材庫讀取權限後存取，存取網域不代表可匿名存取。站點 Logo、登入頁圖片請使用公開資源。
+  qiniuPrivateDomainHelp: 私有空間請使用已綁定的正式網域，測試網域無法使用；自訂網域需開啟回源鑑權，建議使用 HTTPS。
+  localUrl: 本地資源存取位址
+  localUrlHint: '本地上傳目錄的完整存取位址，如 https://api.example.com/uploads'
+  ossUrl: OSS 自訂網域（選填）
+  ossUrlHint: '填寫綁定此 Bucket 的網域（含 https://），留空時依 Bucket 和 Endpoint 自動產生'
+  qiniuUrl: 七牛存取網域
+  qiniuUrlHint: '填寫七牛空間的存取網域（含 http:// 或 https://），如 http://cdn.example.com'
+  cosUrl: COS 存取網域
+  cosUrlHint: '填寫 COS Bucket 的存取網域或已綁定網域（含 https://）'
+  ossDefaultUrl: '預設位址：{url}'
+  bucketAppid: Bucket（包含 APPID）
+  changeUnsaved: 目前儲存參數尚未儲存，切換後將捨棄輸入。
+  changeStorage: 切換儲存
+  saveBeforeTest: 請先儲存參數，再測試或切換預設儲存
+  changeDefault: 切換預設儲存
+  storageSaved: 儲存參數已儲存
+  testPassed: 儲存寫入、讀回及刪除測試通過
+  publicAccess: 公開 URL
+  publicPassed: 匿名存取可用
+  publicFailed: 匿名存取不可用
+  publicUnchecked: 未檢測
+  publicUnavailable: 公開 URL 暫不可匿名存取
+  publicCheckHint: 此項僅用於預覽排查，不影響連線測試或設為預設。私人資源預覽需接入簽名存取。
+  testFailedHint: 連線測試失敗，請查看伺服器日誌
+  defaultChanged: 預設儲存已切換
+  storage: 檔案儲存
+  defaultNow: 目前預設：
+  missingKey: 部署主金鑰尚未配置，本地儲存可用；雲端儲存和敏感配置需要 SYSTEM_CONFIG_MASTER_KEY。
+  default: 預設儲存
+  locked: 位置已鎖定
+  expired: 測試已過期
+  passed: 連線測試通過
+  failed: 連線測試失敗
+  locationHelp: 已使用的位置不能修改。輪換憑據會驗證原位置；網域修改只影響新附件，請保留舊網域服務。
+  localRoot: 本地目錄
+  secretHint: 已設定；留空保留，填寫新值替換
+  errorCode: 錯誤碼：
+  errorDetail: 錯誤詳情：
+  cleanupError: 清理時另有錯誤：
+  stageInitialize: 初始化儲存連線
+  stageStorage: 儲存存取
+  stageMarkerRead: 讀取原位置標識
+  stageWrite: 寫入測試檔案
+  stageRead: 讀回測試檔案
+  stagePublic: 透過公開 URL 存取
+  stageMarkerWrite: 寫入位置標識
+  stageMarkerVerify: 讀回位置標識
+  stageCleanup: 清理測試檔案
+  testStage: 測試階段：
+  cleanup: 待清理物件：
+  markerCleanup: 待清理位置識別碼：
+  saveParameters: 儲存參數
+  test: 測試連線
+  setDefault: 設為預設
+  jsonHint: JSON 控制項請填寫有效物件或陣列
+  imageHint: 資源 URL；留空使用預設 Logo
+  uploadRejected: 檔案副檔名或大小不符合目前上傳限制
+  deleteConfirm: '確定刪除「{name}」？'
+  switchConfirm: '將 {name} 設為預設儲存？既有附件繼續使用原 URL。'
+  editorTitle: '{action}{kind}'

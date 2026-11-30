@@ -15,6 +15,12 @@ import { useNProgress } from '@vueuse/integrations/useNProgress'
 import useCache from '@/hooks/useCache.ts'
 import { ResultCode } from './ResultCode.ts'
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    silentError?: boolean
+  }
+}
+
 const { isLoading } = useNProgress()
 const cache = useCache()
 const requestList = ref<Array<(error?: unknown) => void>>([])
@@ -61,37 +67,31 @@ http.interceptors.response.use(
     await usePluginStore().callHooks('networkResponse', response)
     const config = response.config
 
-    if (response.request.responseType === 'blob' || response.request.responseType === 'arraybuffer') {
-      // 处理 JSON 格式的错误响应
-      if (response.data instanceof Blob && response.data.type === 'application/json') {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader()
-          reader.onload = () => {
-            const result = JSON.parse(reader.result as string)
-            if (result.code !== ResultCode.SUCCESS) {
-              Message.error(result.message || '下载失败', { zIndex: 9999 })
-              reject(result)
-            }
+    const responseType = config.responseType ?? response.request?.responseType
+    if (responseType === 'blob' || responseType === 'arraybuffer') {
+      const contentType = (response.headers?.['content-type'] ?? response.data?.type ?? '').split(';')[0].trim().toLowerCase()
+      if (contentType === 'application/json' || contentType.endsWith('+json')) {
+        // 二进制请求的 JSON 错误也必须进入下方的会话刷新与业务错误处理。
+        const json = response.data instanceof Blob ? await response.data.text() : new TextDecoder().decode(response.data)
+        response.data = JSON.parse(json)
+      }
+      else {
+      // 正常的文件下载响应
+        const disposition = response.headers['content-disposition']
+        let fileName = '未命名文件'
+        if (disposition) {
+          const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
+          if (match && match[1]) {
+            fileName = decodeURIComponent(match[1].replace(/['"]/g, ''))
           }
-          reader.readAsText(response.data)
+        }
+
+        return Promise.resolve({
+          data: response.data,
+          fileName,
+          headers: response.headers,
         })
       }
-
-      // 正常的文件下载响应
-      const disposition = response.headers['content-disposition']
-      let fileName = '未命名文件'
-      if (disposition) {
-        const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/)
-        if (match && match[1]) {
-          fileName = decodeURIComponent(match[1].replace(/['"]/g, ''))
-        }
-      }
-
-      return Promise.resolve({
-        data: response.data,
-        fileName,
-        headers: response.headers,
-      })
     }
 
     if (response?.data?.code === ResultCode.SUCCESS) {
@@ -174,12 +174,14 @@ http.interceptors.response.use(
           }
         }
         case ResultCode.DISABLED: {
-          Message.error(response?.data?.message ?? '账号已被禁用', {zIndex: 9999})
+          Message.error(response?.data?.message ?? '账号已被禁用', { zIndex: 9999 })
           await useUserStore().logout()
           break
         }
         default:
-          Message.error(response?.data?.message ?? '服务器错误', { zIndex: 9999 })
+          if (!config.silentError) {
+            Message.error(response?.data?.message ?? '服务器错误', { zIndex: 9999 })
+          }
           break
       }
 
@@ -189,7 +191,7 @@ http.interceptors.response.use(
   async (error: any) => {
     isLoading.value = false
     const serverError = useDebounceFn(async () => {
-      if (error && error.response && error.response.status === 500) {
+      if (error && error.response && error.response.status === 500 && !error.config?.silentError) {
         Message.error(error.message ?? '服务器错误', { zIndex: 9999 })
       }
     }, 3000, { maxWait: 5000 })

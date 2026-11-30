@@ -13,6 +13,11 @@ en:
   tips: Are you sure you want to delete this data?
   cancelMessage: Deletion operation has been canceled
   errorMessage: An error occurred during the deletion process
+  allStorage: All storage
+  local: Local
+  oss: Alibaba Cloud OSS
+  qiniu: Qiniu
+  cos: Tencent Cloud COS
   all: All
   image: Image
   video: Video
@@ -31,6 +36,11 @@ zh_CN:
   tips: 你确定要删除这条数据吗？
   cancelMessage: 删除操作已取消
   errorMessage: 删除过程中发生了错误
+  allStorage: 全部存储
+  local: 本地
+  oss: 阿里云 OSS
+  qiniu: 七牛云
+  cos: 腾讯云 COS
   all: 所有
   image: 图片
   video: 视频
@@ -50,6 +60,11 @@ zh_TW:
   tips: 你確定要刪除這條資料嗎？
   cancelMessage: 刪除操作已取消
   errorMessage: 刪除過程中發生了錯誤
+  allStorage: 全部儲存
+  local: 本地
+  oss: 阿里雲 OSS
+  qiniu: 七牛雲
+  cos: 騰訊雲 COS
   all: 所有
   image: 圖片
   video: 視頻
@@ -66,9 +81,11 @@ zh_TW:
 </i18n>
 
 <script setup lang="ts">
+import { useAttachmentPreview } from '@/hooks/useAttachmentPreview'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-vue'
 import ContextMenu from '@imengyu/vue3-context-menu'
 import type { FileType, Resource, ResourcePanelProps } from './type.ts'
+import type { StorageMode } from '~/base/api/attachment.ts'
 import { deleteById } from '~/base/api/attachment.ts'
 import { ResultCode } from '@/utils/ResultCode.ts'
 
@@ -92,7 +109,7 @@ const emit = defineEmits<{
   (e: 'confirm', value: any[]): void
 }>()
 const i18n = useTrans() as TransType
-const t = i18n.globalTrans
+const t = i18n.localTrans
 
 const msg = useMessage()
 const resourceStore = useResourceStore()
@@ -101,10 +118,11 @@ const modelValue = defineModel<string | string[] | undefined>()
 
 const fileTypeSelected = ref(props.defaultFileType ?? '')
 const returnType = 'url'
+const storageModes: StorageMode[] = ['local', 'oss', 'qiniu', 'cos']
 
 const fileTypes = ref<FileType[]>([
   { label: () => t('all'), value: '', icon: 'ri:gallery-view-2', suffix: '' },
-  { label: () => t('image'), value: 'image', icon: 'ri:image-line', suffix: 'png,jpg,jpeg,gif,bmp' },
+  { label: () => t('image'), value: 'image', icon: 'ri:image-line', suffix: 'png,jpg,jpeg,gif,bmp,webp' },
   { label: () => t('video'), value: 'video', icon: 'ri:folder-video-line', suffix: 'mp4,avi,wmv,mov,flv,mkv,webm' },
   { label: () => t('audio'), value: 'audio', icon: 'ri:file-music-line', suffix: 'mp3,wav,ogg,wma,aac,flac,ape,wavpack' },
   { label: () => t('document'), value: 'document', icon: 'ri:file-text-line', suffix: 'doc,docx,xls,xlsx,ppt,pptx,pdf' },
@@ -140,17 +158,28 @@ const queryParams = ref<Record<string, any>>({
   page_size: props.pageSize,
   origin_name: '',
   suffix: [],
+  storage_mode: '',
 })
 
-async function getResourceList(params: Resource = {}) {
+let requestVersion = 0
+async function getResourceList(params: Record<string, unknown> = queryParams.value) {
+  const version = ++requestVersion
   loading.value = true
-  const { data } = await useHttp().get(
-    '/admin/attachment/list',
-    { params: Object.assign({ page_size: queryParams.value.page_size, page: queryParams.value.page }, params) },
-  )
-  total.value = data.total
-  resources.value = data.list
-  loading.value = false
+  try {
+    const { data } = await useHttp().get(
+      '/admin/attachment/list',
+      { params: { ...queryParams.value, ...params } },
+    )
+    if (version === requestVersion) {
+      total.value = data.total
+      resources.value = data.list
+    }
+  }
+  finally {
+    if (version === requestVersion) {
+      loading.value = false
+    }
+  }
 }
 
 // 监听v-model变化，更新selectedKeys
@@ -176,7 +205,9 @@ const skeletonNum = computed(() => {
 
 function onfileTypesChange(value: any) {
   fileTypeSelected.value = value
-  queryParams.value.suffix = (fileTypes.value.find(i => i.value === value)?.suffix || []) as string[]
+  queryParams.value.page = 1
+  const suffix = fileTypes.value.find(i => i.value === value)?.suffix ?? ''
+  queryParams.value.suffix = suffix ? suffix.split(',') : []
   getResourceList(queryParams.value)
 }
 
@@ -184,9 +215,11 @@ function onfileTypesChange(value: any) {
  * 获取封面
  * @param resource
  */
+const previewUrl = useAttachmentPreview(() => resources.value.filter(item => item.mime_type?.startsWith('image/')))
+
 function getCover(resource: Resource): string | undefined {
   if (resource?.mime_type?.startsWith('image')) {
-    return resource.url
+    return previewUrl(resource)
   }
   return undefined
 }
@@ -205,7 +238,7 @@ function isSelected(resource: Resource) {
  * @param resource
  */
 function canPreview(resource: Resource) {
-  return resource?.mime_type?.startsWith('image')
+  return resource?.mime_type?.startsWith('image') && !!getCover(resource)
 }
 
 /**
@@ -349,7 +382,10 @@ function executeContextmenu(e: MouseEvent, resource: Resource) {
         icon: 'i-ri:search-eye-line',
         disabled: !canPreview(resource),
         onClick: () => {
-          useImageViewer([resource?.url ?? ''])
+          const url = getCover(resource)
+          if (url) {
+            useImageViewer([url])
+          }
         },
       },
       {
@@ -370,6 +406,8 @@ function handleFile(ev: InputEvent, btn: Resources.Button) {
 }
 
 onMounted(async () => {
+  const suffix = fileTypes.value.find(item => item.value === fileTypeSelected.value)?.suffix ?? ''
+  queryParams.value.suffix = suffix ? suffix.split(',') : []
   await getResourceList()
 
   const apps = document.getElementsByClassName('res-app') as HTMLCollectionOf<HTMLDivElement>
@@ -466,7 +504,11 @@ onUnmounted(() => {
         </el-segmented>
       </div>
 
-      <div class="flex justify-end">
+      <div class="flex justify-end gap-2">
+        <el-select v-model="queryParams.storage_mode" class="w-44" @change="() => { queryParams.page = 1; getResourceList(queryParams) }">
+          <el-option :label="t('allStorage')" value="" />
+          <el-option v-for="mode in storageModes" :key="mode" :label="t(mode)" :value="mode" />
+        </el-select>
         <el-input
           v-model="queryParams.origin_name" :placeholder="t('searchPlaceholder')" clearable class="w-full md:w-[180px]" @input="() => {
             getResourceList(queryParams)
@@ -517,6 +559,9 @@ onUnmounted(() => {
                 <div v-if="getCover(resource)" class="resource-item__name cursor-default">
                   {{ resource.origin_name }}
                 </div>
+                <el-tag v-if="resource.storage_mode" size="small" class="absolute left-1 top-1" :title="resource.storage_mode">
+                  {{ t(resource.storage_mode) }}
+                </el-tag>
                 <div class="resource-item__selected">
                   <ma-svg-icon class="resource-item__selected-icon" name="gravity-ui:circle-check-fill" :size="18" />
                 </div>

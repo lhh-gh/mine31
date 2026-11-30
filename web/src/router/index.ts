@@ -1,3 +1,4 @@
+import useSiteStore from '@/store/modules/useSiteStore'
 /**
  * MineAdmin is committed to providing solutions for quickly building web applications
  * Please view the LICENSE file that was distributed with this source code,
@@ -51,6 +52,7 @@ router.beforeEach(async (to, from, next) => {
 })
 
 router.afterEach(async (to) => {
+  void useSiteStore().refresh()
   isLoading.value = false
   const keepAliveStore = useKeepAliveStore()
   const iframeKeepAliveStore = useIframeKeepAliveStore()

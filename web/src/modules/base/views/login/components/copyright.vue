@@ -10,6 +10,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import type { SystemSettings } from '#/global'
+import useSiteStore from '@/store/modules/useSiteStore'
 
 const { locale } = useI18n()
 const userStore = useUserStore()
@@ -20,7 +21,8 @@ function switchLanguage(language: string): void {
   userStore.setLanguage(language)
 }
 
-const title = import.meta.env.VITE_APP_TITLE
+const siteStore = useSiteStore()
+const title = computed(() => siteStore.name)
 
 const setting: SystemSettings.copyright = settingStore.getSettings('copyright')
 </script>
@@ -36,8 +38,8 @@ const setting: SystemSettings.copyright = settingStore.getSettings('copyright')
       <p class="flex items-center justify-center text-sm">
         <ma-svg-icon name="lucide:copyright" />
       </p>
-      <span>{{ `${new Date().getFullYear()} ${title}` }}</span>
-      <span><a href="https://beian.miit.gov.cn/" target="_blank" class="trans-link">{{ setting.putOnRecord }}</a></span>
+      <span>{{ siteStore.site.site_copyright || `${new Date().getFullYear()} ${title}` }}</span>
+      <span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="trans-link">{{ siteStore.site.revision ? siteStore.site.site_record_number : setting.putOnRecord }}</a></span>
     </div>
   </div>
 </template>

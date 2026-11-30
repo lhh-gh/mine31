@@ -27,7 +27,20 @@ final class AttachmentRepository extends IRepository
 
     public function findByHash(string $hash): ?Attachment
     {
-        return $this->model->newQuery()->where('hash', $hash)->first();
+        $query = $this->model->newQuery();
+        $query->useWritePdo();
+        return $query->where('hash', $hash)->first();
+    }
+
+    public function findForPreview(?int $id, ?string $url): ?Attachment
+    {
+        if ($id === null && ($url === null || $url === '')) {
+            return null;
+        }
+        $query = $this->model->newQuery()->useWritePdo();
+        $attachment = $id !== null ? $query->where('id', $id)->first() : $query->where('url', $url)->first();
+        // MySQL 默认排序规则可能忽略大小写，旧 URL 必须按字节精确匹配。
+        return $attachment !== null && ($id !== null || hash_equals($attachment->url, $url)) ? $attachment : null;
     }
 
     public function handleSearch(Builder $query, array $params): Builder

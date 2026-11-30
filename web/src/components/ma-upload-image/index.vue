@@ -20,11 +20,14 @@ zh_TW:
 </i18n>
 
 <script setup lang="tsx">
-import type { UploadUserFile } from 'element-plus'
+import type { UploadFile, UploadUserFile } from 'element-plus'
+import type { ResponseStruct } from '#/global'
+import type { AttachmentVo } from '~/base/api/attachment'
 import { isArray, uid } from 'radash'
-import { useDebounceFn } from '@vueuse/core'
 import { useMessage } from '@/hooks/useMessage.ts'
 import { uploadLocal } from '@/utils/uploadLocal.ts'
+import { useAttachmentPreview } from '@/hooks/useAttachmentPreview'
+import { useImageViewer } from '@/hooks/useImageViewer'
 
 defineOptions({ name: 'MaUploadImage' })
 
@@ -56,8 +59,6 @@ const { localTrans: t } = useTrans()
 
 const uploadBtnRef = ref<HTMLElement>()
 const isOpenResource = ref<boolean>(false)
-const previewList = ref<string[]>([])
-const ElImageRefs = ref([])
 
 const getSize = computed(() => {
   return {
@@ -89,18 +90,36 @@ function btnRender() {
 }
 
 const fileList = ref<UploadUserFile[]>([])
+const previewUrl = useAttachmentPreview(() => fileList.value.map(file => file.url ?? '').filter(Boolean))
+const previewList = computed(() => fileList.value.map(file => previewUrl(file.url ?? '')).filter((url): url is string => !!url))
+
+function previewImage(url?: string) {
+  const source = url ? previewUrl(url) : undefined
+  if (source) {
+    useImageViewer(previewList.value, { initialIndex: previewList.value.indexOf(source) })
+  }
+}
+
+function stableUrls() {
+  return fileList.value.filter(file => file.url && !file.url.startsWith('blob:')).map(file => file.url!)
+}
 
 function updateModelValue() {
+  const urls = stableUrls()
   emit(
     'update:modelValue',
-    (multiple ? fileList.value.map(file => file.url!) : fileList.value[0]?.url) as string | string[],
+    multiple ? urls : urls[0] ?? '',
   )
 }
 
-function handleSuccess(res: any) {
-  const index = fileList.value.findIndex((item: any) => item.response?.data.id === res.data.id)
-  fileList.value[index].name = res.data.origin_name
-  fileList.value[index].url = res.data.url
+function handleSuccess(res: ResponseStruct<AttachmentVo>, uploadedFile: UploadFile) {
+  // 相同内容可能返回同一个附件 ID，按本次上传的 uid 回填。
+  const file = fileList.value.find(item => item.uid === uploadedFile.uid)
+  if (!file) {
+    return
+  }
+  file.name = res.data.origin_name ?? file.name
+  file.url = res.data.url
 
   updateModelValue()
 }
@@ -137,24 +156,15 @@ watch(
   { immediate: true },
 )
 
-const setPreviewData = useDebounceFn(() => {
-  previewList.value = []
-  fileList.value?.map((item: any) => {
-    previewList.value.push(item.url)
-  })
-})
-
-watch(
-  () => fileList.value,
-  async () => {
-    await setPreviewData()
-  },
-  { immediate: true, deep: true },
-)
-
 watch(
   () => modelValue,
   (val: string | string[] | null) => {
+    const incoming = isArray(val) ? val : val ? [val] : []
+    const current = stableUrls()
+    // 父表单回传刚发出的稳定引用时，保留上传队列及条目的 uid。
+    if (incoming.length === current.length && incoming.every((url, index) => url === current[index])) {
+      return
+    }
     if (!val) {
       fileList.value = []
       return false
@@ -199,7 +209,7 @@ watch(
             name="weui:eyes-on-filled"
             class="icon"
             :size="20"
-            @click="() => ElImageRefs?.$el?.children[0]?.click?.()"
+            @click="previewImage(file.url)"
           />
           <ma-svg-icon
             name="material-symbols:delete"
@@ -212,16 +222,13 @@ watch(
           />
         </div>
         <el-image
-          ref="ElImageRefs"
-          :src="file?.url"
+          :src="previewUrl(file.url ?? '')"
           class="absolute rounded-md"
           :style="getSize"
           fit="cover"
           :zoom-rate="1.2"
           :max-scale="7"
           :min-scale="0.2"
-          :preview-src-list="previewList"
-          :initial-index="index"
         />
       </div>
       <component
@@ -244,7 +251,7 @@ watch(
       :limit="limit"
       @confirm="(selected) => {
         fileList = selected.map((item: any) => {
-          return { name: item.ogirin_name, url: item.url }
+          return { name: item.origin_name, url: item.url }
         })
         updateModelValue()
       }"

@@ -12,7 +12,8 @@
 
 | 文档创建日期 | 内容 | 入口 |
 | --- | --- | --- |
-| 2026-11-29 | 按日期归档规则，以及从分类文件整理的工程、插件、消息、日志、种子和账号登录结论；各条目保留原确认日期。 | [2026-11-29 工程记忆](2026-11-29.md) |
+| 2026-11-30 | 系统配置及四驱动、OSS URL 自动推导、七牛双协议、独立匿名诊断和日志、私有云授权图片预览实施与实际验证、私有桶配置设计及七牛域名要求、图片并发上传回填、本地资源读取、二进制长度及 JWT 日志。 | [2026-11-30 工程记忆](2026-11-30.md) |
+| 2026-11-29 | 按日期归档规则，以及工程、插件、消息、日志、种子、账号登录、系统配置设计和附件存储类型结论；迁入条目保留原确认日期。 | [2026-11-29 工程记忆](2026-11-29.md) |
 
 ## 记忆索引
 
@@ -21,6 +22,18 @@
 | project / memory | 按文档创建日期每天一份，同一天追加；原分类组织方式已替代。 | [project-memory-002](2026-11-29.md#project-memory-002) |
 | project / 产品定位 / 通用后台 | 面向不同业务项目复用；模块内置与插件化的具体选择仍在讨论。 | [project-product-001](2026-11-29.md#project-product-001) |
 | project / 插件清理 | 已卸载系统配置 `west/sys-settings` 与 TinyMCE `west/tinymce`，并移除对应源码和依赖。 | [project-plugins-001](2026-11-29.md#project-plugins-001) |
+| system / 系统配置 / 四种上传存储 | 已实施内置模块，两张配置表、四驱动和运行时站点信息；OSS / 七牛预览通过，完整上传与普通角色流程待验收。 | [system-config-002](2026-11-30.md#system-config-002) |
+| storage / OSS 自定义域名 | 可选；空值表示自动模式，快照按 Bucket 与 Endpoint 推导，自定义优先。 | [storage-oss-domain-001](2026-11-30.md#storage-oss-domain-001) |
+| storage / 未使用位置修改 | 测试过但未使用的配置可修改位置；并发检查使用原标记，候选标记与旧测试失效。 | [storage-unused-location-save-001](2026-11-30.md#storage-unused-location-save-001) |
+| storage / 平台地址字段 / 七牛协议 | 按平台命名；七牛保存、签名读回和匿名诊断支持 HTTP / HTTPS，保留公网限制和证书校验。 | [storage-qiniu-domain-001](2026-11-30.md#storage-qiniu-domain-001) |
+| storage / 测试连接 / public 拒绝 / 日志 | SDK 读写、位置与删除决定连接结果；匿名读取独立诊断，不阻止默认切换。页面只给状态和通用提示，具体错误写 storage-probe 日志。 | [storage-probe-public-001](2026-11-30.md#storage-probe-public-001) |
+| storage / 七牛私有空间 / 域名限制 | 官方要求正式域名与回源鉴权；私有桶配置方案已确认，三种语言的页面提示已实施。 | [storage-qiniu-private-domain-001](2026-11-30.md#storage-qiniu-private-domain-001) |
+| storage / 私有桶资源预览 | 已实施 Bearer + list / read 授权读取、Blob 展示与稳定引用分离，新增 0 表；OSS / 七牛实测通过，COS 待验收。 | [storage-private-preview-001](2026-11-30.md#storage-private-preview-001) |
+| attachment / 图片上传回填 | 回传稳定引用时保留上传队列，回调按客户端 uid 匹配，兼容 hash 去重并忽略迟到回调。 | [upload-image-model-001](2026-11-30.md#upload-image-model-001) |
+| storage / OSS 预览拒绝 / mine2 差异 | 原匿名直链 403；mine31 已接入正式授权读取，管理员 OSS / 七牛缩略图和大图正常，无需公开 Bucket。 | [storage-oss-preview-001](2026-11-30.md#storage-oss-preview-001) |
+| attachment / 本地资源读取 | 固定根目录控制器提供 uploads 访问，校验 realpath 边界并拒绝穿越与越界软链接。 | [upload-public-http-001](2026-11-30.md#upload-public-http-001) |
+| php / 二进制长度 | 格式规则转换为 mb_strlen 后，二进制和 cURL 回调显式指定 8bit。 | [php-binary-length-001](2026-11-30.md#php-binary-length-001) |
+| attachment / 存储类型 | 用户确认 local/oss/qiniu/cos；已统一后端模型、Schema、前端 API 和资源选择器类型，完成局部验证。 | [attachment-storage-mode-001](2026-11-29.md#attachment-storage-mode-001) |
 | message / 消息中心 / WebSocket | 参照 mine2 的消息中心，先设计，第一版包含 WebSocket；具体方案尚未实施。 | [message-center-001](2026-11-29.md#message-center-001) |
 | db / 种子执行范围 | `db:seed --path` 会合并默认种子目录，用户种子会重置用户和角色。 | [db-seed-001](2026-11-29.md#db-seed-001) |
 | log / MineAdmin 2.0 参考实现 | `mine2` 按配置组拆分 SQL 与普通日志；`CONSOLE_SQL` 同时控制 SQL 文件和控制台输出。 | [log-mine2-001](2026-11-29.md#log-mine2-001) |
@@ -29,6 +42,7 @@
 | passport / 会话与浏览器边界 | 已接入独立会话登记；黑名单按具体令牌记录，同源多标签页通常共享前端缓存。 | [auth-login-001](2026-11-29.md#auth-login-001) |
 | passport / 账号多设备登录设置 | 已实施账号级开关；关闭保留当前登录、撤销其他登录，完成隔离测试；首次上线需迁移、重启和重新登录。 | [auth-login-settings-001](2026-11-29.md#auth-login-settings-001) |
 | passport / 前端退出与设置请求 | 退出失败仍清理本地登录；账号设置读取与保存互斥，避免旧响应覆盖保存结果。 | [auth-login-ui-001](2026-11-29.md#auth-login-ui-001) |
+| passport / JWT 过期日志与自动刷新 | 已恢复原文案；刷新成功更新令牌并无提示重试，失败或缺少刷新令牌才提示退出，隔离测试通过。 | [auth-jwt-expiry-001](2026-11-30.md#auth-jwt-expiry-001) |
 | 技术决策 / 业务约束 | 新增记录时使用统一字段，并在本索引登记模块和主题。 | [决策模板](templates/daily-memory.md#决策条目) |
 | 排错 / 问题经验 | 记录已验证的症状、根因、解决方法和验证依据。 | [问题模板](templates/daily-memory.md#问题条目) |
 | 工程日志 / 部署 / 联调 | 记录目标、环境、最终状态、根因、修复、验证和后续事项。 | [工程日志模板](templates/engineering-log.md) |

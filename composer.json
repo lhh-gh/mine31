@@ -23,6 +23,7 @@
     "ext-pdo": "*",
     "ext-pdo_mysql": "*",
     "ext-redis": "*",
+    "ext-zip": "*",
     "friendsofhyperf/tinker": "^3.1",
     "hyperf/async-queue": "3.1.*",
     "hyperf/cache": "3.1.*",
@@ -42,6 +43,7 @@
     "hyperf/engine": "^2.0",
     "hyperf/event": "3.1.*",
     "hyperf/exception-handler": "3.1.*",
+    "hyperf/flysystem-oss": "^1.4",
     "hyperf/framework": "3.1.*",
     "hyperf/guzzle": "^3.1",
     "hyperf/helper": "~3.1",
@@ -63,7 +65,9 @@
     "mineadmin/jwt": "~3.0",
     "mineadmin/support": "~3.0",
     "mineadmin/swagger": "~3.0",
-    "mineadmin/upload": "~3.0"
+    "mineadmin/upload": "~3.0",
+    "overtrue/flysystem-cos": "^5.0",
+    "overtrue/flysystem-qiniu": "^3.0"
   },
   "require-dev": {
     "doctrine/dbal": "^3.6",

@@ -50,7 +50,7 @@ final class AttachmentControllerTest extends ControllerCase
         $token = $this->token;
         $faker = $this->fakerGenerator();
         $entity = Attachment::create([
-            'storage_mode' => rand(1, 4),
+            'storage_mode' => ['local', 'oss', 'qiniu', 'cos'][random_int(0, 3)],
             'origin_name' => $faker->name,
             'object_name' => $faker->name,
             'hash' => $faker->md5,

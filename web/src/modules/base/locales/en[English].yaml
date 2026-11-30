@@ -154,3 +154,140 @@ basePost:
     attachmentList: Attachment List
     attachmentUpload: Attachment Upload
     attachmentDelete: Attachment Delete
+
+baseSystemConfig:
+  imageTypes: Image types
+  fileTypes: File types
+  suffixHint: 'Separate extensions with commas, e.g. jpg,jpeg,png'
+  title: System configuration
+  subtitle: 'Site information, upload limits and custom settings'
+  reload: Reload
+  manage: Manage groups and settings
+  managerTitle: Groups and settings
+  unsaved: Unsaved changes will be discarded.
+  unsavedTitle: Unsaved changes
+  jsonError: Invalid JSON. Check the configuration value.
+  saved: Configuration saved
+  storageChanged: Storage updated. Reload before saving upload limits.
+  uploadHelp: 'Separate extensions with commas. Sizes are in MiB. The server checks extensions, actual MIME types and sizes; deployment limits also apply.'
+  secretReplace: Configured; enter a replacement
+  secretEnter: Enter sensitive value
+  empty: No settings in this group. Add one in group management.
+  saveLimits: Save upload limits
+  saveConfig: Save configuration
+  version: Version
+  closeUnsaved: Closing will discard unsaved changes.
+  closeEdit: Close editor
+  text: Text
+  textarea: Textarea
+  number: Number
+  select: Select
+  radio: Radio
+  checkbox: Checkbox
+  switch: Switch
+  image: Image
+  json: JSON object
+  array: JSON array
+  required: Enter a name and a fixed identifier
+  jsonOptionsError: Invalid JSON. Check values and options.
+  saveDone: Saved
+  deleteTitle: Delete configuration
+  deleted: Deleted
+  addGroup: Add group
+  editGroup: Edit group
+  deleteGroup: Delete group
+  addItem: Add setting
+  definitionHelp: Identifiers are fixed after creation. Built-in definitions are protected. Custom settings take effect when business code uses them.
+  name: Name
+  key: Identifier
+  control: Control
+  sort: Order
+  attributes: Attributes
+  builtin: Built-in
+  sensitive: Sensitive
+  actions: Actions
+  edit: Edit
+  delete: Delete
+  protected: Protected definition
+  group: Group
+  item: Setting
+  add: Add
+  groupCode: Group code
+  identifierHint: 'Lowercase letters, digits and underscores'
+  itemKey: Setting key
+  belongsGroup: Group
+  controlType: Control type
+  options: Options
+  sensitiveConfig: Sensitive setting
+  replaceValue: Replace sensitive value
+  keepSecret: Check to replace; otherwise keep the saved value
+  value: Value
+  remark: Remarks
+  cancel: Cancel
+  save: Save
+  local: Local
+  oss: Alibaba Cloud OSS
+  qiniu: Qiniu
+  cos: Tencent Cloud COS
+  privateBucketTitle: Private buckets supported
+  privateBucketHelp: Set bucket and object permissions in your cloud console. Backend images require login and permission to read the media library; an access domain does not imply anonymous access. Use public resources for the site logo and login page images.
+  qiniuPrivateDomainHelp: For private spaces, use a bound production domain; test domains are unavailable. Enable origin authentication for custom domains. HTTPS is recommended.
+  localUrl: Local resource URL
+  localUrlHint: 'Full URL of the local upload directory, such as https://api.example.com/uploads'
+  ossUrl: OSS custom domain (optional)
+  ossUrlHint: 'Domain bound to this Bucket, including https://. Leave blank to generate from Bucket and Endpoint.'
+  qiniuUrl: Qiniu access domain
+  qiniuUrlHint: 'Access domain of the Qiniu space, including http:// or https://, such as http://cdn.example.com'
+  cosUrl: COS access domain
+  cosUrlHint: 'COS Bucket access domain or a bound domain, including https://'
+  ossDefaultUrl: 'Default URL: {url}'
+  bucketAppid: Bucket (including APPID)
+  changeUnsaved: Switching will discard unsaved storage parameters.
+  changeStorage: Change storage
+  saveBeforeTest: Save parameters before testing or changing the default
+  changeDefault: Change default storage
+  storageSaved: Storage parameters saved
+  testPassed: 'Storage write, read-back and deletion tests passed'
+  publicAccess: Public URL
+  publicPassed: Anonymous access available
+  publicFailed: Anonymous access unavailable
+  publicUnchecked: Not checked
+  publicUnavailable: Anonymous access to the public URL is unavailable
+  publicCheckHint: This preview diagnostic does not affect the connection test or default selection. Private resource previews require signed access.
+  testFailedHint: Connection test failed. Check the server logs.
+  defaultChanged: Default storage changed
+  storage: File storage
+  defaultNow: 'Current default:'
+  missingKey: Local storage is available. Cloud storage and sensitive settings require SYSTEM_CONFIG_MASTER_KEY.
+  default: Default storage
+  locked: Location locked
+  expired: Test expired
+  passed: Connection test passed
+  failed: Connection test failed
+  locationHelp: Used locations cannot change. Credential rotation verifies the original location. A new domain applies to new attachments; keep the previous domain available.
+  localRoot: Local directory
+  secretHint: 'Configured; leave blank to keep, enter a replacement to change'
+  errorCode: 'Error code:'
+  errorDetail: 'Error details:'
+  cleanupError: 'Additional cleanup error:'
+  stageInitialize: Initialize storage connection
+  stageStorage: Storage access
+  stageMarkerRead: Read existing location marker
+  stageWrite: Write test object
+  stageRead: Read back test object
+  stagePublic: Read via public URL
+  stageMarkerWrite: Write location marker
+  stageMarkerVerify: Read back location marker
+  stageCleanup: Delete test object
+  testStage: 'Test stage:'
+  cleanup: 'Object awaiting cleanup:'
+  markerCleanup: 'Location marker awaiting cleanup:'
+  saveParameters: Save parameters
+  test: Test connection
+  setDefault: Set as default
+  jsonHint: Enter a valid JSON object or array
+  imageHint: Resource URL; leave blank for the default logo
+  uploadRejected: The file extension or size exceeds the current upload limits
+  deleteConfirm: 'Delete “{name}”?'
+  switchConfirm: 'Set {name} as default? Existing attachments retain their URLs.'
+  editorTitle: '{action} {kind}'

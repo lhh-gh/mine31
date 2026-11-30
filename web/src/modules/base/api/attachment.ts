@@ -7,11 +7,13 @@
  * @Author X.Mo<root@imoi.cn>
  * @Link   https://github.com/mineadmin
  */
-import type { ResponseStruct } from '#/global'
+import type { PageList, ResponseStruct } from '#/global'
+
+export type StorageMode = 'local' | 'oss' | 'qiniu' | 'cos'
 
 export interface AttachmentVo {
   id?: number
-  storage_mode?: string
+  storage_mode?: StorageMode
   origin_name?: string
   object_name?: string
   hash?: string
@@ -30,8 +32,13 @@ export function upload(file: File): Promise<ResponseStruct<AttachmentVo>> {
   return useHttp().post('/admin/attachment/upload', formData)
 }
 
-export function pageList(params: AttachmentVo): Promise<ResponseStruct<AttachmentVo[]>> {
+export function pageList(params: AttachmentVo): Promise<ResponseStruct<PageList<AttachmentVo>>> {
   return useHttp().get('/admin/attachment/list', { params })
+}
+
+/** 仅返回展示用二进制，不用于替换附件持久引用。 */
+export function readPreview(target: { id: number } | { url: string }, signal: AbortSignal): Promise<{ data: Blob }> {
+  return useHttp().get('/admin/attachment/preview', { params: target, responseType: 'blob', timeout: 35000, signal, silentError: true })
 }
 
 export function deleteById(id: number): Promise<ResponseStruct<null>> {

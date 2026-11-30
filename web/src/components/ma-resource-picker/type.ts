@@ -1,9 +1,10 @@
 import type { DialogEmits } from 'element-plus'
 import type { MTabsOptionItems } from '$/mine-admin/basic-ui/components/tab/type.ts'
+import type { StorageMode } from '~/base/api/attachment'
 
 export interface Resource {
   id?: number
-  storage_mode?: number
+  storage_mode?: StorageMode
   origin_name?: string
   object_name?: string
   hash?: string

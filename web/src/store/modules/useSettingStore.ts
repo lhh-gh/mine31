@@ -12,6 +12,7 @@ import type { Ref } from 'vue'
 import type { SystemSettings } from '#/global'
 import useWatermark from '@/hooks/useWatermark'
 import useThemeColor from '@/hooks/useThemeColor.ts'
+import useSiteStore from '@/store/modules/useSiteStore'
 
 const useSettingStore = defineStore(
   'useSettingStore',
@@ -217,8 +218,8 @@ const useSettingStore = defineStore(
 
     // 设置网页标题
     function setTitle(routeTitle: string) {
-      title.value = `${import.meta.env.VITE_APP_TITLE} - ${routeTitle}`
-      document.title = title.value
+      useSiteStore().setRouteTitle(routeTitle)
+      title.value = document.title
     }
 
     initColorMode()
@@ -242,7 +243,7 @@ const useSettingStore = defineStore(
       isBannerLayout,
       getFixedAsideState,
       setFixedAsideState,
-        setToolBar,
+      setToolBar,
       getMenuCollapseState,
       setMenuCollapseState,
       toggleCollapseButton,

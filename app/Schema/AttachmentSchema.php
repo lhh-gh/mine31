@@ -22,8 +22,8 @@ final class AttachmentSchema implements \JsonSerializable
     #[Property(property: 'id', title: '主键', type: 'int')]
     public ?int $id;
 
-    #[Property(property: 'storage_mode', title: '存储模式 (1 本地 2 阿里云 3 七牛云 4 腾讯云)', type: 'int')]
-    public ?int $storageMode;
+    #[Property(property: 'storage_mode', title: '存储模式 (local 本地 oss 阿里云 qiniu 七牛云 cos 腾讯云)', type: 'string')]
+    public ?string $storageMode;
 
     #[Property(property: 'origin_name', title: '原文件名', type: 'string')]
     public ?string $originName;

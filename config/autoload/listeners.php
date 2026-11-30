@@ -9,19 +9,19 @@ declare(strict_types=1);
  * @contact  root@imoi.cn
  * @license  https://github.com/mineadmin/MineAdmin/blob/master/LICENSE
  */
+use App\Listener\ConfiguredUploadListener;
 use App\Listener\DbQueryExecutedListener;
 use Hyperf\ExceptionHandler\Listener\ErrorExceptionHandler;
 use Mine\Core\Subscriber\BootApplicationSubscriber;
 use Mine\Core\Subscriber\FailToHandleSubscriber;
 use Mine\Core\Subscriber\QueueHandleSubscriber;
 use Mine\Core\Subscriber\ResumeExitCoordinatorSubscriber;
-use Mine\Core\Subscriber\Upload\UploadSubscriber;
 use Mine\Support\Listener\RegisterBlueprintListener;
 
 return [
     ErrorExceptionHandler::class,
     // 默认文件上传
-    UploadSubscriber::class,
+    ConfiguredUploadListener::class,
     // 处理程序启动
     BootApplicationSubscriber::class,
     // 处理 sql 执行
